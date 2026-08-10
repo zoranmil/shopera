@@ -1,5 +1,5 @@
 # OpenShop Framework (2026 Edition)
-> **Modern E-Commerce Platform Built for Apsolute Performance**
+> **Modern E-Commerce Platform Built for Absolute Performance**
 
 OpenShop is a high-utility, lightweight, and ultra-fast Single Page Application (SPA) E-Commerce framework. Engineered from the ground up to eliminate heavy Virtual DOM overhead, it delivers instantaneous sub-2ms network routing, state-of-the-art client-side memory safety, and native server-side component integration.
 
@@ -17,14 +17,29 @@ OpenShop achieves perfect scores on mobile environments, proving that native opt
 
 ---
 
+## 🧠 Design Philosophy: OpenShop vs Heavy Frameworks (Vue/React)
+
+### 💎 Gde OpenShop brutalno pobeđuje:
+* **Nema Virtual DOM opterećenja:** Frameworks poput Vue ili React-a moraju prvo da izračunaju kompleksne razlike u memoriji (diffing) pre nego što promene bilo šta na ekranu. OpenShop koristi direktnu, hiruršku manipulaciju DOM-a, što je drastično brže i lakše na slabijim mobilnim telefonima.
+* **Potpuni kraj za jQuery:** Sve što je nekada radila teška jQuery biblioteka (poput prastarih `$.ajax` poziva ili animacija), moderni browseri danas rade prirodno. OpenShop eliminiše ove zastarele zavisnosti i koristi čist, izvorni JavaScript (Vanilla JS).
+* **Izuzetna kontrola:** Ceo kod aplikacije je spakovan u jedno malo, super-brzo jezgro (`os-core-engine.min.js`). Tačno znate kako vam sistem diše unutar RAM memorije i nema skrivenih, automatizovanih pozadinskih procesa koji troše resurse procesora.
+
+### ⚠️ Na šta se mora paziti (I kako smo to arhitektonski rešili):
+* **Izazov ručnog osvežavanja ekrana:** Kada izbacite Vue, gubite njegovu automatsku reaktivnost. Kada korisnik doda proizvod u korpu, broj na ikonici se ne menja sam od sebe. 
+  * *Rešenje:* OpenShop uvodi **Centralizovani Proračun**. Umesto pisanja koda na 50 mesta, poziva se jedna moćna funkcija `window.calculate(0)` koja u jednom mikrosekundnom prolazu ažurira ikonicu korpe, cene, pdv i isporuku svuda na sajtu.
+* **Rizik od "Špageti" koda:** Kada aplikacija počne naglo da raste, pisanje čiste DOM manipulacije može postati nepregledno ako niste disciplinovani.
+  * *Rešenje:* OpenShop uvodi **Striktni RAM Registar (`OS_Modules`)**. Svaki dinamički modul (poput `CartModule` ili `CatalogController`) je potpuno izolovan, ima svoj `init()` i svoj `destroy()` metod. Kada korisnik promeni stranicu, ruter hirurški gasi stari modul i čisti RAM memoriju, držeći kod 100% urednim i struktuiranim.
+
+---
+
 ## 🛠️ Core Architectural Highlights
 
 ### 1. Dual-Engine SPA Architecture
-* **Client-Side Core (`os-core-engine.min.js`):** A fully minified, 28 KB combined asynchronous core engine that unifies `OS_Router`, `HistoryManager`, `OS_Atomic`, and `TemplateStorage` to eliminate render-blocking latency.
-* **Component-Driven Module Registration:** Modular engines (like `CatalogModule` and `HomeEngine`) register automatically into an isolated `OS_Modules` RAM registry. This guarantees that files are fetched from the network exactly once and prevents global namespace collision.
+* **Client-Side Core:** A fully minified, 28 KB combined asynchronous core engine that unifies `OS_Router`, `HistoryManager`, `OS_Atomic`, and `TemplateStorage` to eliminate render-blocking latency.
+* **Component-Driven Module Registration:** Modular engines register automatically into an isolated `OS_Modules` RAM registry. This guarantees that files are fetched from the network exactly once and prevents global namespace collision.
 
 ### 2. Multi-Tier Memory Shield & Smart Cache
-* **Anti-Double-Click Lock:** Asynchronous "locks" intercept UI clicks at the microsecond level, halting duplicate AJAX requests before they hit the server.
+* **Anti-Double-Click Lock:** Asynchronous locks intercept UI clicks at the microsecond level, halting duplicate AJAX requests before they hit the server.
 * **IndexedDB & Local State Synchronization:** Deep persistence using Dexie for instant cart state recovery, completely free of traditional jQuery dependencies.
 * **Partial Hydration via Server-Side `Html` Engine:** The backend server filters and minifies HTML component strings on-demand, shipping strictly necessary data vectors to the client.
 
