@@ -19,16 +19,16 @@ OpenShop achieves perfect scores on mobile environments, proving that native opt
 
 ## 🧠 Design Philosophy: OpenShop vs Heavy Frameworks (Vue/React)
 
-### 💎 Gde OpenShop brutalno pobeđuje:
-* **Nema Virtual DOM opterećenja:** Frameworks poput Vue ili React-a moraju prvo da izračunaju kompleksne razlike u memoriji (diffing) pre nego što promene bilo šta na ekranu. OpenShop koristi direktnu, hiruršku manipulaciju DOM-a, što je drastično brže i lakše na slabijim mobilnim telefonima.
-* **Potpuni kraj za jQuery:** Sve što je nekada radila teška jQuery biblioteka (poput prastarih `$.ajax` poziva ili animacija), moderni browseri danas rade prirodno. OpenShop eliminiše ove zastarele zavisnosti i koristi čist, izvorni JavaScript (Vanilla JS).
-* **Izuzetna kontrola:** Ceo kod aplikacije je spakovan u jedno malo, super-brzo jezgro (`os-core-engine.min.js`). Tačno znate kako vam sistem diše unutar RAM memorije i nema skrivenih, automatizovanih pozadinskih procesa koji troše resurse procesora.
+### 💎 Where OpenShop Absolutely Wins:
+* **No Virtual DOM Overhead:** Frameworks like Vue or React must first compute complex element diffs in memory before altering anything on the viewport. OpenShop leverages direct, surgical DOM manipulation, ensuring lightning-fast execution on lower-end mobile devices.
+* **The Death of jQuery:** Everything once handled by heavy jQuery libraries (such as outdated `$.ajax` calls or complex animations) is now natively processed by modern browsers. OpenShop strips away these obsolete dependencies in favor of pure, raw JavaScript (Vanilla JS).
+* **Total Architectural Control:** The entire application core is compressed into a single, high-speed engine (`os-core-engine.min.js`). You retain total transparency over RAM allocation with absolutely zero hidden background processes wasting CPU cycles.
 
-### ⚠️ Na šta se mora paziti (I kako smo to arhitektonski rešili):
-* **Izazov ručnog osvežavanja ekrana:** Kada izbacite Vue, gubite njegovu automatsku reaktivnost. Kada korisnik doda proizvod u korpu, broj na ikonici se ne menja sam od sebe. 
-  * *Rešenje:* OpenShop uvodi **Centralizovani Proračun**. Umesto pisanja koda na 50 mesta, poziva se jedna moćna funkcija `window.calculate(0)` koja u jednom mikrosekundnom prolazu ažurira ikonicu korpe, cene, pdv i isporuku svuda na sajtu.
-* **Rizik od "Špageti" koda:** Kada aplikacija počne naglo da raste, pisanje čiste DOM manipulacije može postati nepregledno ako niste disciplinovani.
-  * *Rešenje:* OpenShop uvodi **Striktni RAM Registar (`OS_Modules`)**. Svaki dinamički modul (poput `CartModule` ili `CatalogController`) je potpuno izolovan, ima svoj `init()` i svoj `destroy()` metod. Kada korisnik promeni stranicu, ruter hirurški gasi stari modul i čisti RAM memoriju, držeći kod 100% urednim i struktuiranim.
+### ⚠️ Challenges to Watch For (And How We Solved Them):
+* **The Manual State Sync Challenge:** Dropping a reactive framework like Vue means losing out on automated background reactivity. When a user adds an item to their cart, the badge count will not naturally increment by itself. 
+  * *The Solution:* OpenShop implements a **Centralized Calculation Engine**. Instead of writing repetitive DOM synchronization code across 50 different places, a single call to `window.calculate(0)` fires a microsecond-level sweep that updates the cart badge, item counts, VAT, and shipping fees globally across the page.
+* **The "Spaghetti Code" Maintenance Risk:** As your codebase grows rapidly, writing pure DOM manipulation scripts can quickly devolve into an unmaintainable structural mess without absolute coder discipline.
+  * *The Solution:* OpenShop introduces a **Strict Module Registry Shield (`OS_Modules`)**. Every dynamic client script (such as `CartModule` or `CatalogController`) is encapsulated into an isolated module structure, carrying its own native `init()` and `destroy()` methods. When a user transitions between SPA states, the router surgically terminates the previous module and flushes the RAM, keeping code perfectly ordered.
 
 ---
 
