@@ -1,0 +1,100 @@
+/**
+ * OPENSHOP FRAMEWORK - COMPONENTS CSS
+ * 1. OS-Slider (Main Hero)
+ * 2. OS-UniGallery (Product Logic)
+ */
+
+/* ==========================================================================
+   1. MAIN SLIDER (v3.2)
+   ========================================================================== */
+.slider-container {
+    position: relative; width: 100%; height: 60vh;
+    min-height: 400px; max-height: 650px;
+    background: #000; overflow: hidden; border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.15); cursor: grab;
+}
+.slider-container:active { cursor: grabbing; }
+
+.os-slide-div {
+    position: absolute; inset: 0; opacity: 0; visibility: hidden;
+    transition: opacity 1s ease; z-index: 1;
+}
+.os-slide-div.active { opacity: 1; visibility: visible; z-index: 10; }
+.os-slide-div img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+
+/* Progress Bar na vrhu */
+.os-slider-progress {
+    position: absolute; top: 0; left: 0; height: 4px;
+    background: var(--os-orange); z-index: 100; width: 0;
+}
+
+.slide-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to right, rgba(0,0,0,0.7) 0%, transparent 100%);
+    display: flex; align-items: center; padding: 0 60px;
+}
+
+.content-box { color: #fff; max-width: 650px; }
+.content-box .title { font-size: clamp(32px, 8vw, 70px); font-weight: 900; line-height: 1; }
+
+/* Animacija elemenata unutar slajda (IQ 185) */
+.os-slide-div:not(.active) .content-box > * { opacity: 0; transform: translateY(25px); }
+.os-slide-div.active .content-box > * {
+    opacity: 1; transform: translateY(0);
+    transition: all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ==========================================================================
+   2. OS-UNIGALLERY (Hirurška vinkla za proizvode)
+   ========================================================================== */
+.os-uni-gallery-container { width: 100%; }
+
+.os-uni-main-display {
+    position: relative; width: 100%; aspect-ratio: 1/1;
+    background: #fff; border-radius: 15px; overflow: hidden;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+}
+.os-uni-main-display img {
+    width: 100%; height: 100%; object-fit: contain;
+    transition: opacity 0.3s ease;
+}
+
+/* Animacija menjanja slike koju si tražio u JS */
+.os-img-changing { opacity: 0.3 !important; filter: blur(2px); }
+
+/* Donje sličice (Thumbs) */
+.swiper-thumbs-gallery { position: relative; padding: 0 40px; }
+.swiper-slide-thumb-active { border: 2px solid var(--os-orange) !important; border-radius: 8px; }
+
+/* Strelice za galeriju */
+.os-gallery-btn-prev, .os-gallery-btn-next {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    width: 30px; height: 30px; background: #fff; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; z-index: 10; box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    font-weight: bold; user-select: none;
+}
+.os-gallery-btn-prev { left: 0; }
+.os-gallery-btn-next { right: 0; }
+.os-gallery-btn-disabled { opacity: 0.3; cursor: not-allowed; }
+
+/* 3. OS AUTO POPUP (Zatvoren sistem) */
+.os-uni-popup {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.9);
+    z-index: 9999; display: none; align-items: center; justify-content: center;
+    backdrop-filter: blur(8px);
+}
+.os-uni-popup.is-open { display: flex; }
+.os-uni-popup-content { position: relative; max-width: 90%; max-height: 90%; }
+.os-uni-popup-img { max-width: 100%; max-height: 90vh; border-radius: 10px; }
+.os-uni-popup-close {
+    position: absolute; top: -40px; right: 0; background: none;
+    border: none; color: #fff; font-size: 35px; cursor: pointer;
+}
+
+/* 📱 MOBILE OPTIMIZACIJA */
+@media (max-width: 768px) {
+    .slider-container { height: 450px; border-radius: 0; }
+    .slide-overlay { align-items: flex-end; padding-bottom: 60px; }
+    .os-uni-main-display { border-radius: 0; }
+}

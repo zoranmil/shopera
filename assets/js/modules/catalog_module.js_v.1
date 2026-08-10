@@ -1,0 +1,224 @@
+class CatalogModule {
+
+    /**
+     * 🚀 INICIJALIZACIJA KATALOGA
+     * @param {Object} podaciIzBaze - Prima čist paket.dbData koji sadrži { products: [...] }
+     */
+     /**
+      * 🚀 INICIJALIZACIJA KATALOGA ( catalog_module.js )
+      * @param {Object} podaciIzBaze - Prima objekat sa selektorima zona sa servera
+      */
+     init(podaciIzBaze) {
+        console.log("%c[CatalogModule] Catalog Engine Pokrenut sa podacima:", "color: #0284c7; font-weight: bold;", podaciIzBaze);
+         // 🎯 ŠTIT OD LAŽNOG OKIDANJA: Ako skripta proba da se pokrene bez podataka, odmah je zaustavi!
+         if (!podaciIzBaze || typeof podaciIzBaze !== 'object') {
+             return;
+         }else{
+           return;
+         }
+
+         // 🌟 SADA SE ISPISUJE SAMO JEDNOM I TO PRAVI OBJEKAT SA ZONAMA!
+
+
+         // 🚀 HIRURŠKO USISAVANJE: Pošto server pakuje podatke po divovima,
+         // artikle izvlačimo direktno iz unutrašnjosti '#centralni-deo' zone!
+         this.artikli = [];
+         if (podaciIzBaze['#centralni-deo'] && podaciIzBaze['#centralni-deo'].products) {
+             this.artikli = podaciIzBaze['#centralni-deo'].products;
+         }
+
+
+         console.log(`%c[CatalogModule] Uspešno usisano ${this.artikli.length} artikala u lokalnu memoriju.`, "color: #10b981; font-weight: bold;");
+
+         // Dinamičko vezivanje rute za paginaciju
+         if (window.OS_Router && typeof window.OS_Router.add === 'function') {
+             window.OS_Router.add('page', {
+                 updateName: (noviParametri) => {
+                     console.log(`%c[CatalogModule -> Presretač] Paginacija na stranu: ${noviParametri.page}`, "color: #28a745; font-weight: bold;");
+                     this.onCalibrate(noviParametri);
+
+                 }
+             });
+         }
+
+         this.veziOsluskivace();
+     }
+
+     /**
+      * 🛠️ GLAVNA METODA ZA EVENTE: Vezuje filtere, sortiranje, brendove...
+      */
+     veziOsluskivace() {
+         console.log("[CatalogModule] Aktiviram opšte osluškivače (filteri, sortiranje)...");
+
+         // Ovde idu specifični klikovi za filtere (Nike, Adidas, cene...)
+
+         // Automatski pokrećemo i specifičnu metodu za paginaciju
+
+     }
+
+     /**
+      * 🛠️ SPECIFIČNA METODA ZA PAGINACIJU: Drži pod kontrolom donju zonu
+      */
+      veziOsluskivacePaginacije(params, page) {
+          console.log("[CatalogModule] Primljeni parametri u paginaciji:", params);
+          console.log("[CatalogModule] Trenutna aktivna strana:", page);
+          console.log("[CatalogModule] Aktiviram osluškivače specifične za zonu paginacije. Strana: " + page);
+
+          // 🎯 Selektujemo zonu paginacije koja je upravo renderovana na ekranu
+          var zonaPaginacije = document.querySelector('.pagination-render-zona');
+          if (!zonaPaginacije) return;
+
+          // Pronalazimo sve linkove ili dugmiće unutar te zone
+          var linkovi = zonaPaginacije.querySelectorAll('a, button');
+
+          linkovi.forEach((link) => {
+              // Čistimo stare osluškivače ako su postojali (prevencija duplog klika)
+              link.onclick = null;
+
+              link.onclick = (e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  // Izvlačimo broj stranice iz data-atribute (npr. data-page="3") ili iz teksta dugmeta
+                  var ciljanaStrana = link.getAttribute('data-page') || link.innerText.trim();
+
+                  if (ciljanaStrana && !isNaN(ciljanaStrana)) {
+                      console.log(`[CatalogModule -> Klik] Korisnik želi na stranu: ${ciljanaStrana}`);
+
+                      // Sklapamo nove parametre za ponovno pokretanje orkestratora
+                      var noviParams = {
+                          moduleName: params.moduleName,
+                          page: parseInt(ciljanaStrana),
+                          fullUrl: window.SITE_ORG_URL.replace(/\/+$/, "") + '/' + params.moduleName + '/page/' + ciljanaStrana
+                      };
+
+                      // Ponovo pokrećemo kalibraciju za novu stranicu
+                      this.onCalibrate(noviParams);
+                  }
+              };
+          });
+      }
+
+      /**
+       * 🌟 MAESTRALNI UPRAVLJAČ: Pokreće se na klik bilo kog broja stranice
+       * @param {Object} params - Sadrži { moduleName: "obuca", page: 2, fullUrl: "..." }
+       */
+      async onCalibrate(params) {
+          // 🚀 FIX: Zaključavamo "this" u promenljivu "self" kako je asinhroni tok ne bi uništavio!
+          var self = this;
+
+          self.trenutnaStrana = params.page;
+          // 🎯 SEO CRVENO DUGME: Ako je strana 1, prekini sve SPA procese i uradi hardverski redirect cele stranice!
+         if (self.trenutnaStrana == 1 || self.trenutnaStrana === '1' || !self.trenutnaStrana) {
+             console.log("%c[CatalogModule] Detektovana strana 1! Prekidam SPA i radim hard redirect cele stranice...", "color: #dc3545; font-weight: bold;");
+
+             // Obezbeđujemo čistu bazu sajta bez kosih crta na kraju
+             let bazaSajta = window.SITE_ORG_URL.replace(/\/+$/, "");
+
+             // Izvlačimo naziv modula (npr. "obuca/ostalo") iz parametara
+             let nazivModula = params.moduleName || "";
+
+             // Ako je modul 'index', koren aplikacije je krajnji URL, inače lepimo modul
+             let relativnaPutanja = (nazivModula.toLowerCase() === 'index' || nazivModula === '') ? "" : '/' + nazivModula.replace(/^\/+/, "");
+
+             // Sklapamo finalni URL i zadržavamo query string parametre ukoliko postoje (?sort=cena)
+             let konacniUrl = bazaSajta + relativnaPutanja + window.location.search;
+
+             // Izvršavamo preusmeravanje cele stranice i trajno prekidamo dalji JavaScript tok
+             window.location.href = konacniUrl;
+             return;
+         }
+
+          if (window.OS && window.OS.notify && typeof window.OS.notify.wait === 'function') {
+              window.OS.notify.wait('Učitavanje nove stranice...');
+          }
+
+          try {
+              var urlServisa = window.SITE_ORG_URL.replace(/\/+$/, "") + '/servis.php';
+
+              // Pokrećemo tvoj sistemski OS.ajax poziv
+              var zahtev = window.OS.ajax({
+                  url: urlServisa,
+                  method: 'POST',
+                  dataType: 'json',
+                  data: {
+                      akcija: 'page',
+                      strana: self.trenutnaStrana,
+                      modul: params.moduleName
+                  }
+              });
+
+              await zahtev.done((sirovina) => {
+                  if (!sirovina) return;
+
+                  console.log("[CatalogModule] Primljena sirovina sa servera:", sirovina);
+
+                  var sablonPaketa = sirovina[0] || {};
+                  var podaciPaketa = sirovina[1] || {};
+
+                  // Koristimo "self" umesto "this" za upis artikala
+                  var podaciCentralnogDela = podaciPaketa['#centralni-deo'] || {};
+                  self.artikli = podaciCentralnogDela.items || [];
+
+                  // AUTOMATIZOVANI HIRURŠKI RENDER SVAKOG PRISTIGLOG DIVA
+                  for (var selektor in sablonPaketa) {
+                      if (sablonPaketa.hasOwnProperty(selektor) && sablonPaketa[selektor] !== '') {
+
+                          var trenutniSablon = sablonPaketa[selektor];
+                          var trenutniPodaci = podaciPaketa[selektor] || {};
+
+                          var targetDiv = document.querySelector(selektor);
+                          if (targetDiv) {
+                              targetDiv.innerHTML = '';
+
+                              if (selektor === '#centralni-deo') {
+                                  window.$OS(trenutniSablon).appendTo(selektor, {
+                                      naslov: trenutniPodaci.naslov || 'Katalog Obuće',
+                                      items: self.artikli
+                                  });
+                              } else {
+                                  window.$OS(trenutniSablon).appendTo(selektor, trenutniPodaci);
+                              }
+
+                              console.log(`[CatalogModule -> Hirurg] Osvežena dostupna zona: ${selektor}`);
+                          }
+                      }
+                  }
+
+                  // 🚀 POPRAVKA: Pozivamo preko "self" varijable koja drži 100% tačan kontekst klase!
+                  // Ako ti se metoda u init-u zove samo "veziOsluskivace()", promeni ovde naziv u self.veziOsluskivace();
+                  if (typeof self.veziOsluskivacePaginacije === 'function') {
+                      self.veziOsluskivacePaginacije(params, self.trenutnaStrana);
+                  } else if (typeof self.veziOsluskivace === 'function') {
+                      self.veziOsluskivace();
+                  }
+
+                  if (window.HistoryManager) {
+                      var noviNaslov = sirovina[3] || document.title;
+                      window.HistoryManager.pushState(sirovina[1], noviNaslov, params.fullUrl);
+                      document.title = noviNaslov;
+                  }
+              });
+
+              await zahtev.fail((error) => {
+                  console.error("[CatalogModule] Greška pri mrežnom učitavanju stranice:", error);
+              });
+
+          } catch (e) {
+              console.error("[CatalogModule] Paginacija nije uspela:", e);
+          } finally {
+              if (window.OS && window.OS.notify && typeof window.OS.notify.closeWait === 'function') {
+                  window.OS.notify.closeWait();
+              }
+          }
+      }
+
+
+    destroy() {
+        console.log("[CatalogModule] Gasim modul obuće i čistim resurse.");
+        if (window.OS_Router && window.OS_Router.routes && window.OS_Router.routes['page']) {
+            delete window.OS_Router.routes['page'];
+        }
+    }
+}
+
+window.CatalogModule = CatalogModule;

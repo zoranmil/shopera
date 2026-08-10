@@ -1,0 +1,180 @@
+/**
+ * OPENSHOP FRAMEWORK - SITE CORE CSS
+ * Arhitektura: Zoran Milićević & Google AI
+ * Verzija: 2.2.0 (Beton Unifikacija)
+ */
+
+/* --- 1. GLOBALNI RESET I UTILITIES --- */
+:root {
+    --primary-blue: #0d6efd;
+    --os-orange: #fb923c;
+}
+
+body {
+    font-family: 'Noto Sans', sans-serif;
+    color: #333;
+}
+
+.font-13 { font-size: 0.813rem !important; }
+.font-14 { font-size: 0.875rem !important; }
+.font-11 { font-size: 0.688rem !important; }
+
+.open-blank-container {
+    min-height: 60vh;
+}
+
+.hover-danger:hover {
+    color: #dc3545 !important;
+}
+
+/* --- 2. NAVIGACIJA I HEADER --- */
+.nav-icon-btn {
+    background: none;
+    border: none;
+    box-shadow: none !important;
+    padding: 8px;
+    color: #fff;
+    transition: color 0.2s;
+}
+
+.nav-icon-btn:hover {
+    color: var(--os-orange) !important;
+}
+
+/* Mega Meni vinkla */
+.moj-mega-meni:hover .dropdown-menu {
+    display: flex !important;
+}
+
+/* Fiksirana mini korpa na desktopu */
+.sticky-cart-sidebar {
+    position: sticky;
+    top: 90px;
+}
+
+/* --- 3. HERO I PROMO BANNERI --- */
+.hero-banner {
+    background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('../images/krema.jpg') no-repeat center center;
+    background-size: cover;
+    color: white;
+    padding: 120px 0;
+    min-height: 500px;
+}
+
+.bottom-banner-box {
+    height: 400px;
+    background-size: cover;
+    background-position: center;
+    border-radius: 20px;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding-left: 50px;
+}
+
+.bottom-banner-box::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: linear-gradient(to right, rgba(0,0,0,0.5), transparent);
+    z-index: 1;
+}
+
+.banner-overlay {
+    position: relative;
+    z-index: 5;
+    color: white;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    max-width: 500px;
+}
+
+/* --- 4. KOMPONENTE (PROIZVODI) --- */
+.product-card {
+    border: none;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #fff;
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s ease;
+}
+
+.product-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.1) !important;
+}
+
+.product-card img {
+    transition: transform 0.5s ease;
+}
+
+.product-card:hover img {
+    transform: scale(1.05);
+}
+
+.swiper-products {
+    padding: 20px 0 40px 0;
+}
+
+/* --- 5. OFFCANVAS KORPA --- */
+#offcanvasCart {
+    border-left: 1px solid #eee;
+}
+
+#offcanvasCart .btn-close {
+    filter: none; /* Da ostane crn na beloj pozadini */
+}
+.bottom-banner-box {
+    height: 400px;
+    background-size: cover;
+    background-position: center;
+    border-radius: 20px; /* Zaobljene ivice za moderan izgled */
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding-left: 50px;
+}
+
+.banner-overlay {
+    color: white;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    max-width: 500px;
+}
+
+.bottom-banner-box::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: linear-gradient(to right, rgba(0,0,0,0.5), transparent);
+}
+.banner-overlay {
+    position: relative; /* Neophodno da bi z-index radio */
+    z-index: 5;         /* Ovo ga baca "napred", ispred senke */
+    color: white;
+    max-width: 500px;
+}
+
+.bottom-banner-box::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: linear-gradient(to right, rgba(0,0,0,0.5), transparent);
+    z-index: 1; /* Senka ostaje pozadi */
+}
+
+/* swiper */
+.swiper-products {
+    overflow: hidden;
+    width: 100%;
+    position: relative;
+}
+
+.swiper-wrapper {
+    display: flex;
+    width: 100%;
+}
+
+.swiper-slide {
+    flex-shrink: 0;
+    box-sizing: border-box;
+}
